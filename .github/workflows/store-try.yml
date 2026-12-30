@@ -1,0 +1,27 @@
+name: Setup, quick try
+on:
+  push:
+    branches: [next]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 52811732189 -n windows -D files; gh release download test-15 -R POKEDB10/firesend-website -p "*setup.exe" -D before
+      - name: Install, start and remove the setup
+        shell: powershell
+        run: tools\test-setup.ps1 -Setup (Get-Item files\*-setup.exe).FullName -Before (Get-Item before\*-setup.exe).FullName -Out setup-test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: setup-test
+          path: setup-test
