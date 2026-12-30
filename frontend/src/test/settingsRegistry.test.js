@@ -10,10 +10,10 @@ import { SETTINGS_FIELDS } from '../pages/settings/settingsSchema.js';
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rows = [...Object.entries(desktopRows), ...Object.entries(transferRows)];
 
-it('holds all 219 keys with the audited statuses', () => {
-  expect(rows).toHaveLength(219);
+it('holds all 218 keys with the audited statuses', () => {
+  expect(rows).toHaveLength(218);
   const count = (s) => rows.filter(([, r]) => r.status === s).length;
-  expect([count('wired'), count('partial'), count('upcoming'), count('retired')]).toEqual([45, 5, 167, 2]);
+  expect([count('wired'), count('partial'), count('upcoming'), count('retired')]).toEqual([45, 5, 166, 2]);
   expect(rows.filter(([, r]) => r.pendingSchema)).toHaveLength(29);
 });
 
@@ -42,5 +42,5 @@ it('uses type-only imports and loads under plain node', () => {
   const out = execFileSync(process.execPath, ['--input-type=module', '-e',
     `const m = await import(${JSON.stringify(pathToFileURL(file).href)}); console.log(Object.keys(m.desktopRows).length + Object.keys(m.transferRows).length);`],
   { encoding: 'utf8' });
-  expect(out.trim()).toBe('219');
+  expect(out.trim()).toBe('218');
 });

@@ -9,6 +9,7 @@ yanked = "warn"
 # d16a (2026-12-15): accepted until Tauri 2.12. Only zip 4.6.1 pulled in by tauri-plugin-updater has these; the app's
 # own zip (9.x) is not affected. Remove these lines when Tauri 2.12 lands.
 ignore = [
+    { id = "RUSTSEC-2026-0543", reason = "chrono: no longer maintained, no known hole (2026-12-30). Used for the clock and dates only, and by trash 5.2.3; replace both together" },
     { id = "RUSTSEC-2026-0367", reason = "transitive via tauri-plugin-updater (zip 4.6.1), fixed upstream in Tauri 2.12, decided 2026-12-15 d16a" },
     { id = "RUSTSEC-2026-0368", reason = "transitive via tauri-plugin-updater (zip 4.6.1), fixed upstream in Tauri 2.12, decided 2026-12-15 d16a" },
     { id = "RUSTSEC-2026-0369", reason = "transitive via tauri-plugin-updater (zip 4.6.1), fixed upstream in Tauri 2.12, decided 2026-12-15 d16a" },

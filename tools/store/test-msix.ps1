@@ -16,7 +16,7 @@ function Test-That([string]$what, [scriptblock]$check) {
 $signed = Join-Path $Out 'signed.msix'
 Copy-Item $Package $signed
 $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=F7019A46-92C4-42E7-845B-E9E6DE2EBBF7' -CertStoreLocation Cert:\CurrentUser\My
-Export-Certificate $cert -FilePath "$Out\test.cer" | Out-Null
+Export-Certificate -Cert $cert -FilePath "$Out\test.cer" | Out-Null
 Import-Certificate "$Out\test.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 Import-Certificate "$Out\test.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
 $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\signtool.exe" | Select-Object -Last 1
@@ -59,6 +59,7 @@ Test-That 'Cursor is set up, with a path that survives updates' { (Invoke-FireSe
 Test-That 'an app it cannot reach is not called done' { -not (Invoke-FireSend mcp install vscode) -and $script:said -match 'by hand' -and -not (Test-Path "$env:APPDATA\Code\User\mcp.json") }
 Test-That 'an assistant gets the saved server' {
   $ask = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}', '{"jsonrpc":"2.0","method":"notifications/initialized"}', '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"firesend_list_profiles","arguments":{}}}'
+  $ErrorActionPreference = 'Continue'  # its notes on standard error are no failure
   $answer = ($ask | & $firesend mcp --stdio 2>$null) -join "`n"
   Write-Host "   $($answer.Substring(0, [Math]::Min(300, $answer.Length)))"
   $answer -match 'box'
@@ -80,12 +81,28 @@ Start-Sleep 8
 Test-That 'a firesend:// link goes to the running app' { @(Get-Process firesend_desktop).Count -eq 1 }
 Save-Screen 'link'
 Get-ChildItem "$env:LOCALAPPDATA\Packages\$($app.PackageFamilyName)\LocalCache" -Recurse -File -ErrorAction SilentlyContinue | Where-Object FullName -NotMatch 'EBWebView' | Select-Object -First 40 -ExpandProperty FullName | ForEach-Object { Write-Host "   private file: $_" }
+Get-Content "$env:LOCALAPPDATA\Packages\$($app.PackageFamilyName)\LocalCache\Local\FireSendDesktop\*.log" -Tail 8 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "   log: $_" }
 Get-Process firesend_desktop -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep 2
 $passwords = { @(cmdkey /list | Select-String FireSend).Count }
 Test-That 'the password is in the password store of Windows' { (& $passwords) -gt 0 }
 Test-That 'forgetting the server takes its password along' { (Invoke-FireSend remove box --yes) -and (& $passwords) -eq 0 }
-Stop-Process $server -Force -ErrorAction SilentlyContinue
 Remove-AppxPackage $app.PackageFullName
-Test-That 'uninstalled, the command is gone' { -not (Test-Path $firesend) -and -not (Get-AppxPackage POKEDB.FireSend) }
+Test-That 'uninstalled, the command and the data are gone' { -not (Test-Path $firesend) -and -not (Get-AppxPackage POKEDB.FireSend) -and -not (Test-Path "$env:LOCALAPPDATA\Packages\$($app.PackageFamilyName)\LocalCache") }
+
+# Somebody who has FireSend from the website already: one list of servers, or two?
+Copy-Item $Package "$work\package.zip"; Expand-Archive "$work\package.zip" "$work\programs"
+$store = $firesend; $website = "$work\programs\firesend.exe"
+python "$PSScriptRoot\add-server.py" $website before tester@127.0.0.1:2299 testpass | Out-Null
+Test-That 'the version from the website has a server' { $script:firesend = $website; Invoke-FireSend ls before: }
+Add-AppxPackage $signed
+$script:firesend = $store
+Test-That 'the Store version finds it and signs in' { Invoke-FireSend ls before: }
+Test-That 'the Store version saves another one' { python "$PSScriptRoot\add-server.py" $store after tester@127.0.0.1:2299 testpass | Out-Null; Invoke-FireSend servers }
+$script:firesend = $website
+Test-That 'the version from the website still works' { (Invoke-FireSend ls before:) -and (Invoke-FireSend servers) }
+Write-Host "   both keep one list: $($script:said -match 'after')"
+Remove-AppxPackage $app.PackageFullName
+Test-That 'without the Store version, the other one works as before' { (Invoke-FireSend servers) -and (Invoke-FireSend ls before:) }
+Stop-Process $server -Force -ErrorAction SilentlyContinue
 if ($script:bad) { throw "$script:bad checks failed" }

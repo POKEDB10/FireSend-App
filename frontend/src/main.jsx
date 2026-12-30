@@ -90,23 +90,6 @@ const queryClient = new QueryClient({
 
 const STARTUP_WATCHDOG_MS = 6000;
 
-const sentryDsn = import.meta.env.VITE_SENTRY_DSN;
-if (sentryDsn) {
-  // Load Sentry lazily so startup never hard-fails on SDK/runtime issues.
-  import('@sentry/react')
-    .then((Sentry) => {
-      Sentry.init({
-        dsn: sentryDsn,
-        environment: import.meta.env.MODE || 'production',
-        release: import.meta.env.VITE_APP_VERSION || undefined,
-        tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE || 0),
-      });
-    })
-    .catch((error) => {
-      console.warn('Sentry init skipped:', error);
-    });
-}
-
 function escapeHtml(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;')

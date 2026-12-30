@@ -45,7 +45,6 @@ flume = "0.12.0"
 crossbeam-channel = "0.5.15"
 sha2 = "0.10.9"
 tokio = { version = "1.52.2", features = ["full"] }
-sentry = "0.36.0"
 tar = "0.4.45"
 flate2 = "1.1.9"
 bzip2 = "0.5.2"
@@ -87,8 +86,8 @@ rustix = { version = "=1.1.6", features = ["fs"] }
 # 5.2.3: the last version whose Linux move never copies and deletes (5.2.4+ copies across file systems, then
 # deletes the source). "chrono" writes DeletionDate into the .trashinfo file.
 trash = { version = "=5.2.3", default-features = false, features = ["chrono"] }
-# D-Bus (tray host check, keep-awake inhibitor, reveal in file manager); the version notify-rust uses too. Not below 5.19.1: RUSTSEC-2026-0724.
-zbus = { version = "=5.19.1", default-features = false, features = ["async-io", "blocking-api"] }
+# D-Bus (tray host check, keep-awake inhibitor, reveal in file manager); the version notify-rust uses too. Not below 5.19.2: RUSTSEC-2026-0740.
+zbus = { version = "=5.19.2", default-features = false, features = ["async-io", "blocking-api"] }
 
 [dev-dependencies]
 tauri = { version = "2.0.0", features = ["test"] }

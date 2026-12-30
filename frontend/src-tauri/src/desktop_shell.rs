@@ -251,8 +251,8 @@ pub fn restore_window_state<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window("main") {
         let state = app_state(app);
         if let Ok(saved) = crate::app_db::get_window_state(&state.db_path) {
-            // Restore geometry first if valid
-            if saved.width >= 800 && saved.height >= 600 {
+            // Restore geometry first if valid. The first start keeps the window it has: Tauri fitted it to the screen.
+            if saved != Default::default() && saved.width >= 800 && saved.height >= 600 {
                 let _ = window.set_size(tauri::Size::Physical(tauri::PhysicalSize::new(saved.width, saved.height)));
             }
 

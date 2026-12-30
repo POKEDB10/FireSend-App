@@ -16,23 +16,6 @@ use firesend_desktop::{
 };
 use tauri::Manager;
 
-fn init_sentry() -> Option<sentry::ClientInitGuard> {
-    let dsn = std::env::var("SENTRY_DSN").ok()?;
-    if dsn.trim().is_empty() {
-        return None;
-    }
-    Some(sentry::init((
-        dsn,
-        sentry::ClientOptions {
-            release: sentry::release_name!(),
-            environment: Some(std::borrow::Cow::Owned(
-                std::env::var("SENTRY_ENV").unwrap_or_else(|_| "production".to_string()),
-            )),
-            ..Default::default()
-        },
-    )))
-}
-
 fn crash_log_path() -> PathBuf {
     let base = dirs::data_local_dir()
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")))
@@ -221,8 +204,6 @@ fn main() {
     }
     install_panic_logger();
     append_startup_log("boot: entered main()");
-    let _sentry_guard = init_sentry();
-    append_startup_log("boot: sentry initialized (if configured)");
     if let Ok(exe_path) = std::env::current_exe() {
         append_startup_log(&format!("boot: current exe path = {}", exe_path.display()));
         updater::remove_left_overs(&exe_path, &std::env::temp_dir(), std::time::SystemTime::now());

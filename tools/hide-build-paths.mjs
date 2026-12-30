@@ -10,5 +10,7 @@ export function hideBuildPaths(env) {
   if (env.RUSTFLAGS) flags.push(...env.RUSTFLAGS.split(' ').filter(Boolean));
   if (env.CARGO_ENCODED_RUSTFLAGS) flags.push(...env.CARGO_ENCODED_RUSTFLAGS.split('\x1f'));
   flags.push(`--remap-path-prefix=${homedir()}=${windows ? 'C:\\build' : '/build'}`);
-  return { ...env, CARGO_ENCODED_RUSTFLAGS: flags.join('\x1f') };
+  // Windows calls it `Path`; a copy of the environment no longer finds that under PATH.
+  const { [Object.keys(env).find((name) => name.toUpperCase() === 'PATH')]: PATH, ...rest } = env;
+  return { ...rest, PATH, CARGO_ENCODED_RUSTFLAGS: flags.join('\x1f') };
 }

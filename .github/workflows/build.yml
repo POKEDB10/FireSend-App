@@ -52,7 +52,8 @@ jobs:
           tar -a -cf "files\FireSend-$version-cli.zip" -C cli .
           tools\store\build-msix.ps1 -Programs $release -Out store
           Copy-Item store\*.msix files
-          Get-FileHash files\* | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Tee-Object files\SHA256-windows.txt
+          Get-FileHash files\* | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Out-File files\SHA256-windows.txt -Encoding ascii
+          Get-Content files\SHA256-windows.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows
@@ -66,7 +67,7 @@ jobs:
         shell: powershell
         run: tools\store\test-msix.ps1 -Package (Get-Item files\*.msix).FullName -Out store-test
       - name: Microsoft's own check of the Store package
-        if: always()
+        if: ${{ !cancelled() && hashFiles('store-test/signed.msix') != '' }}
         shell: powershell
         run: |
           $kit = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"

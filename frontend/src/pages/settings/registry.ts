@@ -148,7 +148,6 @@ export const desktopRows = {
   suppressExitWithActiveTransfersConfirm: { status: 'upcoming', evidence: 'no reader' },
   suppressNotificationsInFullscreen: { status: 'upcoming', evidence: 'no reader' },
   taskbarProgressColorMode: { status: 'upcoming', evidence: 'no reader' },
-  telemetryAnonymousCrashReports: { status: 'upcoming', evidence: 'no reader' },
   terminalBellSound: { status: 'upcoming', evidence: 'no reader' },
   terminalColorScheme: { status: 'upcoming', evidence: 'no reader' },
   terminalCopyOnSelect: { status: 'upcoming', evidence: 'no reader' },

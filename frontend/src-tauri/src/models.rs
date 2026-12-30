@@ -265,7 +265,6 @@ pub struct DesktopSettings {
     pub sftp_raw_command_log: bool,
     pub save_debug_logs_to_disk: bool,
     pub max_log_file_size_mb: Option<i64>,
-    pub telemetry_anonymous_crash_reports: bool,
 
     // Layout & State Migration
     pub local_storage_migration_version: Option<i64>,
