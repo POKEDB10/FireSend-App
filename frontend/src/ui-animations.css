@@ -1,0 +1,25 @@
+/* FireSend desktop motion and theme transitions */
+
+html,
+body,
+#root {
+  transition:
+    background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.35s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.28s ease,
+    background-color 0.35s ease,
+    color 0.28s ease,
+    transform 0.18s ease;
+}
+
+.fs-spin {
+  display: inline-block;
+  animation: fs-spin 0.36s linear infinite;
+}

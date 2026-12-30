@@ -1,0 +1,20 @@
+# NOTE: the Perl/OPENSSL_SRC_PERL env vars that previously lived here pointed
+# at a Windows-only Strawberry Perl install (C:\Strawberry\perl\bin\perl.exe).
+# That broke Linux/macOS hosts, where perl is already on PATH and the vendored
+# OpenSSL build finds it automatically.
+#
+# Those env vars are now set by the Windows build scripts (tools/run-desktop-release.mjs,
+# package.json desktop:build) so they only apply when building ON Windows FOR Windows.
+# Linux/macOS hosts build with no special env, using the system perl.
+#
+# When the SSH stack migrates from ssh2+openssl-sys to russh (pure Rust, Phase 2.2),
+# this entire file becomes unnecessary and can be deleted.
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "link-arg=/IGNORE:4099"]
+
+# libssh2 1.11.2 leaves out what old servers and old encrypted keys need. `ssh-rsa` is only offered for a host with the
+# per-host override; the other old methods come last in the list, so current servers never use them.
+[env]
+CFLAGS_x86_64_pc_windows_msvc = "-DLIBSSH2_RSA_SHA1_ENABLE -DLIBSSH2_KEX_SHA1_ENABLE -DLIBSSH2_HMAC_SHA1_ENABLE -DLIBSSH2_MD5_PEM_ENABLE"
+CFLAGS_x86_64_unknown_linux_gnu = "-DLIBSSH2_RSA_SHA1_ENABLE -DLIBSSH2_KEX_SHA1_ENABLE -DLIBSSH2_HMAC_SHA1_ENABLE -DLIBSSH2_MD5_PEM_ENABLE"

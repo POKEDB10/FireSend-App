@@ -1,0 +1,49 @@
+# cargo-deny configuration for FireSend Desktop
+# Validates license compliance, security advisories, and dependency hygiene
+
+[advisories]
+# cargo-deny 0.16+ format: vulnerabilities always fail; unlicensed crates always fail. unmaintained = scope:
+# "workspace" fails for direct dependencies only (the old "warn" level no longer exists).
+unmaintained = "workspace"
+yanked = "warn"
+# d16a (2026-12-15): accepted until Tauri 2.12. Only zip 4.6.1 pulled in by tauri-plugin-updater has these; the app's
+# own zip (9.x) is not affected. Remove these lines when Tauri 2.12 lands.
+ignore = [
+    { id = "RUSTSEC-2026-0367", reason = "transitive via tauri-plugin-updater (zip 4.6.1), fixed upstream in Tauri 2.12, decided 2026-12-15 d16a" },
+    { id = "RUSTSEC-2026-0368", reason = "transitive via tauri-plugin-updater (zip 4.6.1), fixed upstream in Tauri 2.12, decided 2026-12-15 d16a" },
+    { id = "RUSTSEC-2026-0369", reason = "transitive via tauri-plugin-updater (zip 4.6.1), fixed upstream in Tauri 2.12, decided 2026-12-15 d16a" },
+    { id = "RUSTSEC-2026-0429", reason = "transitive via tauri-plugin-updater (zip 4.6.1), fixed upstream in Tauri 2.12, decided 2026-12-15 d16a" },
+    { id = "RUSTSEC-2026-0545", reason = "transitive via tauri-plugin-updater (zip 4.6.1), fixed upstream in Tauri 2.12, decided 2026-12-15 d16a" },
+    { id = "RUSTSEC-2026-0548", reason = "transitive via tauri-plugin-updater (zip 4.6.1), fixed upstream in Tauri 2.12, decided 2026-12-15 d16a" },
+]
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "Zlib",
+    "OpenSSL",
+    "MPL-2.0",            # v3 4.6 (2026-12-15): allowed
+    "CDLA-Permissive-2.0", # d16c (2026-12-15): webpki-root-certs data licence
+]
+confidence-threshold = 0.8
+# d16d (2026-12-15): FireSend itself is GPL-3.0-or-later; only this crate may carry it.
+exceptions = [{ allow = ["GPL-3.0-or-later"], crate = "firesend_desktop" }]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+deny = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

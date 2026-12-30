@@ -1,0 +1,347 @@
+[package]
+name = "firesend_desktop"
+default-run = "firesend_desktop"
+autobins = false
+version = "0.3.16"
+description = "Moves files between a PC and servers: SFTP, FTP, FTPS, WebDAV and S3"
+authors = ["FireSend"]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/POKEDB10/FireSend-App"
+homepage = "https://firesend.pokedb.site"
+edition = "2021"
+rust-version = "1.89"
+
+[features]
+# The command line for any Linux: libdbus built in, so it needs nothing but the C library (tools/build-linux-cli.sh).
+portable-cli = ["keyring/vendored"]
+
+[build-dependencies]
+tauri-build = { version = "2.0.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.0.0", features = ["tray-icon", "devtools", "protocol-asset"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tauri-plugin-dialog = "2.4.2"
+tauri-plugin-notification = "2.3.1"
+tauri-plugin-updater = "2"
+tauri-plugin-deep-link = "2"
+# One app instance: a second start (e.g. a firesend:// link on Windows/Linux) hands its arguments to the running app.
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+dirs = "6.0.0"
+rusqlite = { version = "0.41.1", features = ["bundled", "fallible_uint"] }
+keyring = { version = "3.6.1", features = ["apple-native", "windows-native", "sync-secret-service"] }
+ssh2 = { version = "0.9.7", features = ["openssl-on-win32", "vendored-openssl"] }
+openssl-sys = { version = "0.9.112", features = ["vendored"] }
+uuid = { version = "1.11.0", features = ["v4", "v7", "serde"] }
+hex = "0.4.3"
+chrono = { version = "0.4.39", features = ["serde"] }
+url = "2"
+zip2 = { package = "zip", version = "9.0.5", default-features = false, features = ["deflate-flate2", "deflate-zopfli", "deflate64", "bzip2-rs", "zstd"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots", "blocking", "stream"] }
+sysinfo = "0.33"
+notify = "8.2.0"
+flume = "0.12.0"
+crossbeam-channel = "0.5.15"
+sha2 = "0.10.9"
+tokio = { version = "1.52.2", features = ["full"] }
+sentry = "0.36.0"
+tar = "0.4.45"
+flate2 = "1.1.9"
+bzip2 = "0.5.2"
+liblzma = "0.4.1"
+zstd = "0.13.3"
+tempfile = "3.27.0"
+walkdir = "2.5.0"
+mime_guess = "2.0.5"
+infer = "0.19.0"
+# d16b (Round 42): replaces sevenz-rust 0.6.1 (RUSTSEC-2026-0245/0246). 0.21.1+ fixes RUSTSEC-2026-0624; same feature
+# set as before (LZMA/LZMA2 read + write, no AES/bzip2/PPMd, no crate-side extract helpers: archive.rs does its own).
+sevenz-rust2 = { version = "0.28.0", default-features = false, features = ["compress"] }
+secrecy = { version = "0.10.3", features = ["serde"] }
+ts-rs = { version = "10.1", features = ["serde-compat", "no-serde-warnings"] }
+# 0.66 put algorithms behind features: these are the ones 0.63.3 always built (no ML-DSA keys, no ML-KEM NIST-P kex).
+russh = { version = "0.66.1", default-features = false, features = ["ring", "flate2", "rsa", "cipher-aes-cbc", "cipher-aes-ctr", "cipher-aes-gcm", "kex-dh", "kex-ecdh", "kex-mlkem", "key-ecdsa", "key-encryption", "hash-sha1"] }
+async-trait = "0.1"
+# WebDAV and S3 (src/remote); all of them were in the lock file before.
+bytes = "1"
+futures-util = { version = "0.3", default-features = false }
+percent-encoding = "2"
+quick-xml = "0.41"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-native-certs = "0.8"
+socket2 = { version = "0.6.3", features = ["all"] }
+
+# The versions Tauri uses.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.38"
+windows-core = "0.61"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.189"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# The version Tauri uses (paths of files dragged over the window).
+gtk = "0.18"
+rustix = { version = "=1.1.6", features = ["fs"] }
+# 5.2.3: the last version whose Linux move never copies and deletes (5.2.4+ copies across file systems, then
+# deletes the source). "chrono" writes DeletionDate into the .trashinfo file.
+trash = { version = "=5.2.3", default-features = false, features = ["chrono"] }
+# D-Bus (tray host check, keep-awake inhibitor, reveal in file manager); the version notify-rust uses too. Not below 5.19.1: RUSTSEC-2026-0724.
+zbus = { version = "=5.19.1", default-features = false, features = ["async-io", "blocking-api"] }
+
+[dev-dependencies]
+tauri = { version = "2.0.0", features = ["test"] }
+proptest = "1.6"
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[[bench]]
+name = "crypto_quoting_bench"
+harness = false
+
+[lib]
+name = "firesend_desktop"
+path = "src/lib.rs"
+
+[[bin]]
+name = "firesend_desktop"
+path = "src/main.rs"
+
+# Test programs: examples, and not in src/bin, because Tauri puts every program it finds there into the installer.
+[[example]]
+name = "recovery_probe"
+path = "examples/recovery_probe.rs"
+
+[[example]]
+name = "measure_agent_handles"
+path = "examples/measure_agent_handles.rs"
+
+[[example]]
+name = "transfer_bench"
+path = "examples/transfer_bench.rs"
+
+[[example]]
+name = "heavy_stress_bench"
+path = "examples/heavy_stress_bench.rs"
+
+[[example]]
+name = "phase1_bench"
+path = "examples/phase1_bench.rs"
+
+[[bin]]
+name = "firesend"
+path = "src/bin/firesend.rs"
+test = false
+
+# Half the size, and not slower. No unwinding is given up: a panic in one transfer must not end the app.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+opt-level = "s"
+
+[profile.release.package.russh]
+opt-level = 3
+
+[profile.release.package.russh-cryptovec]
+opt-level = 3
+
+[profile.release.package.russh-util]
+opt-level = 3
+
+[profile.release.package.ring]
+opt-level = 3
+
+[profile.release.package.aes]
+opt-level = 3
+
+[profile.release.package.aes-gcm]
+opt-level = 3
+
+[profile.release.package.chacha20]
+opt-level = 3
+
+[profile.release.package.poly1305]
+opt-level = 3
+
+[profile.release.package.polyval]
+opt-level = 3
+
+[profile.release.package.ghash]
+opt-level = 3
+
+[profile.release.package.universal-hash]
+opt-level = 3
+
+[profile.release.package.sha2]
+opt-level = 3
+
+[profile.release.package.sha1]
+opt-level = 3
+
+[profile.release.package.cbc]
+opt-level = 3
+
+[profile.release.package.ctr]
+opt-level = 3
+
+[profile.release.package.cipher]
+opt-level = 3
+
+[profile.release.package.md5]
+opt-level = 3
+
+[profile.release.package.bytes]
+opt-level = 3
+
+[profile.release.package.tokio]
+opt-level = 3
+
+[profile.release.package.memchr]
+opt-level = 3
+
+[profile.release.package.crc32fast]
+opt-level = 3
+
+[profile.release.package.simd-adler32]
+opt-level = 3
+
+[profile.release.package.miniz_oxide]
+opt-level = 3
+
+[profile.release.package.flate2]
+opt-level = 3
+
+[profile.release.package.libz-sys]
+opt-level = 3
+
+[profile.release.package.libbz2-rs-sys]
+opt-level = 3
+
+[profile.release.package.zstd-sys]
+opt-level = 3
+
+[profile.release.package.liblzma-sys]
+opt-level = 3
+
+[profile.release.package.lzma-rust2]
+opt-level = 3
+
+[profile.release.package.sevenz-rust2]
+opt-level = 3
+
+[profile.release.package.zip]
+opt-level = 3
+
+[profile.release.package.zopfli]
+opt-level = 3
+
+[profile.release.package.deflate64]
+opt-level = 3
+
+[profile.release.package.libsqlite3-sys]
+opt-level = 3
+
+[profile.release.package.openssl-sys]
+opt-level = 3
+
+[profile.release.package.libssh2-sys]
+opt-level = 3
+
+[profile.release.package.curve25519-dalek]
+opt-level = 3
+
+[profile.release.package.crypto-bigint]
+opt-level = 3
+
+[profile.release.package.num-bigint]
+opt-level = 3
+
+[profile.release.package.rsa]
+opt-level = 3
+
+[profile.release.package.p256]
+opt-level = 3
+
+[profile.release.package.p384]
+opt-level = 3
+
+[profile.release.package.p521]
+opt-level = 3
+
+[profile.release.package.blowfish]
+opt-level = 3
+
+[profile.release.package.bcrypt-pbkdf]
+opt-level = 3
+
+[profile.release.package.rayon]
+opt-level = 3
+
+[profile.dev]
+debug = 1
+
+[profile.dev.package.firesend_desktop]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.chacha20]
+opt-level = 3
+
+[profile.dev.package.poly1305]
+opt-level = 3
+
+[profile.dev.package.universal-hash]
+opt-level = 3
+
+[profile.dev.package.ring]
+opt-level = 3
+
+[profile.dev.package.russh]
+opt-level = 3
+
+[profile.dev.package.rsa]
+opt-level = 3
+
+[profile.dev.package.crypto-bigint]
+opt-level = 3
+
+[profile.dev.package.curve25519-dalek]
+opt-level = 3
+
+[profile.dev.package.ed25519-dalek]
+opt-level = 3
+
+[profile.dev.package.elliptic-curve]
+opt-level = 3
+
+[profile.dev.package.p256]
+opt-level = 3
+
+[profile.dev.package.p384]
+opt-level = 3
+
+[profile.dev.package.p521]
+opt-level = 3
+
+[profile.dev.package.ssh-key]
+opt-level = 3
+
+[profile.dev.package.tokio]
+opt-level = 3
+
+[profile.dev.package.bytes]
+opt-level = 3
+
+[profile.test]
+debug = 1
+
+[lints.rust]
+dead_code = "allow"
+unused_variables = "allow"
+unused_mut = "allow"
+unused_imports = "allow"
+linker_messages = "allow"
+

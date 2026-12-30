@@ -1,0 +1,83 @@
+# ── AI / editor tool configs ────────────────────────────────────────────────────
+.agents/
+.cursorrules
+.cursor/
+skills-lock.json
+
+# ── Local scratch / personal notes ──────────────────────────────────────────────
+Random stuff*/
+App change*.txt
+new app*.txt
+
+# ── Temp test fixtures and live data ────────────────────────────────────────────
+temp_live_sftp_root/
+temp_*/
+
+# ── Windows-only convenience build scripts (use npm run scripts instead) ────────
+build-and-run.bat
+build-and-run.ps1
+build.bat
+build.ps1
+
+.env
+.env.local
+.env.*.local
+bin/
+
+
+# Test data (contains edge-case filenames too long for Windows git)
+Test file/
+
+node_modules/
+frontend/node_modules/
+
+frontend/dist/
+
+# Rust build artifacts
+frontend/src-tauri/target/
+frontend/src-tauri/target-*/
+frontend/src-tauri/.webview2-fixed-runtime/
+frontend/src-tauri/gen/
+frontend/src-tauri/build/
+frontend/src-tauri/frontend/
+frontend/src-tauri/bindings/
+
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+*.log
+logs/
+tmp/
+*.tmp
+*.temp
+local-secrets/
+*.sig
+*.old.exe
+*.key
+*.key.pub
+frontend/~/
+
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local environment tools and test scratch
+.cargo/
+.rustup/
+.perl/
+.chrome-profile/
+.bench_server_root/
+tools/rustup-init.exe
+tools/__pycache__/
+plan-10k.json

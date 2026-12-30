@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "targets": ["deb", "rpm", "appimage"],
+    "createUpdaterArtifacts": false,
+    "icon": [
+      "icons/icon.png",
+      "icons/32x32.png",
+      "icons/64x64.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png"
+    ],
+    "shortDescription": "SFTP and SSH file transfer client",
+    "linux": {
+      "deb": {
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libgtk-3-0",
+          "libayatana-appindicator3-1",
+          "librsvg2-2",
+          "libssl3",
+          "xdg-utils"
+        ],
+        "section": "net",
+        "desktopTemplate": "linux/firesend.desktop"
+      },
+      "rpm": {
+        "depends": [
+          "webkit2gtk4.1",
+          "gtk3",
+          "libappindicator-gtk3",
+          "librsvg2",
+          "libssl.so.3()(64bit)",
+          "libcrypto.so.3()(64bit)",
+          "xdg-utils"
+        ],
+        "desktopTemplate": "linux/firesend.desktop"
+      },
+      "appimage": {
+        "bundleMediaFramework": false,
+        "files": {
+          "/usr/share/doc/firesend-desktop/THIRD-PARTY-LGPL.txt": "linux/THIRD-PARTY-LGPL.txt",
+          "/usr/share/doc/firesend-desktop/LGPL-2.1.txt": "linux/LGPL-2.1.txt",
+          "/usr/share/doc/firesend-desktop/LICENSE": "../../LICENSE"
+        }
+      }
+    }
+  }
+}

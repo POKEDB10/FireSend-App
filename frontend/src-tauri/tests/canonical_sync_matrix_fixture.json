@@ -1,0 +1,182 @@
+[
+  {
+    "name": "identical_file",
+    "mode": "localToRemote",
+    "delete_extraneous": false,
+    "local": { "relative_path": "a.txt", "size": 100, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "remote": { "relative_path": "a.txt", "size": 100, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "expected_action_kind": "Identical",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": null
+  },
+  {
+    "name": "identical_within_2s_tolerance",
+    "mode": "localToRemote",
+    "delete_extraneous": false,
+    "local": { "relative_path": "tol.txt", "size": 100, "mtime": 1002, "is_dir": false, "is_symlink": false },
+    "remote": { "relative_path": "tol.txt", "size": 100, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "expected_action_kind": "Identical",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": null
+  },
+  {
+    "name": "local_newer_push_mode",
+    "mode": "localToRemote",
+    "delete_extraneous": false,
+    "local": { "relative_path": "b.txt", "size": 100, "mtime": 1005, "is_dir": false, "is_symlink": false },
+    "remote": { "relative_path": "b.txt", "size": 100, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "expected_action_kind": "UploadNewer",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": null
+  },
+  {
+    "name": "local_newer_pull_mode_conflict",
+    "mode": "remoteToLocal",
+    "delete_extraneous": false,
+    "local": { "relative_path": "b.txt", "size": 100, "mtime": 1005, "is_dir": false, "is_symlink": false },
+    "remote": { "relative_path": "b.txt", "size": 100, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "expected_action_kind": "Conflict",
+    "expected_conflict_reason": "Local is newer - pull won't overwrite",
+    "expected_skip_reason": null
+  },
+  {
+    "name": "remote_newer_push_mode_conflict",
+    "mode": "localToRemote",
+    "delete_extraneous": false,
+    "local": { "relative_path": "c.txt", "size": 100, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "remote": { "relative_path": "c.txt", "size": 100, "mtime": 1005, "is_dir": false, "is_symlink": false },
+    "expected_action_kind": "Conflict",
+    "expected_conflict_reason": "Remote is newer - push won't overwrite",
+    "expected_skip_reason": null
+  },
+  {
+    "name": "remote_newer_pull_mode",
+    "mode": "remoteToLocal",
+    "delete_extraneous": false,
+    "local": { "relative_path": "c.txt", "size": 100, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "remote": { "relative_path": "c.txt", "size": 100, "mtime": 1005, "is_dir": false, "is_symlink": false },
+    "expected_action_kind": "DownloadNewer",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": null
+  },
+  {
+    "name": "local_only_push_mode",
+    "mode": "localToRemote",
+    "delete_extraneous": false,
+    "local": { "relative_path": "d.txt", "size": 200, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "remote": null,
+    "expected_action_kind": "UploadNew",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": null
+  },
+  {
+    "name": "local_only_pull_mode_no_delete",
+    "mode": "remoteToLocal",
+    "delete_extraneous": false,
+    "local": { "relative_path": "d.txt", "size": 200, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "remote": null,
+    "expected_action_kind": "Skipped",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": "Extraneous local file in pull mirror"
+  },
+  {
+    "name": "local_only_pull_mode_delete_extraneous",
+    "mode": "remoteToLocal",
+    "delete_extraneous": true,
+    "local": { "relative_path": "d.txt", "size": 200, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "remote": null,
+    "expected_action_kind": "DeleteExtraneous",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": null
+  },
+  {
+    "name": "remote_only_push_mode_no_delete",
+    "mode": "localToRemote",
+    "delete_extraneous": false,
+    "local": null,
+    "remote": { "relative_path": "e.txt", "size": 300, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "expected_action_kind": "Skipped",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": "Extraneous remote file in push mirror"
+  },
+  {
+    "name": "remote_only_push_mode_delete_extraneous",
+    "mode": "localToRemote",
+    "delete_extraneous": true,
+    "local": null,
+    "remote": { "relative_path": "e.txt", "size": 300, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "expected_action_kind": "DeleteExtraneous",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": null
+  },
+  {
+    "name": "remote_only_pull_mode",
+    "mode": "remoteToLocal",
+    "delete_extraneous": false,
+    "local": null,
+    "remote": { "relative_path": "e.txt", "size": 300, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "expected_action_kind": "DownloadNew",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": null
+  },
+  {
+    "name": "same_mtime_different_size_conflict",
+    "mode": "localToRemote",
+    "delete_extraneous": false,
+    "local": { "relative_path": "f.txt", "size": 100, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "remote": { "relative_path": "f.txt", "size": 200, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "expected_action_kind": "Conflict",
+    "expected_conflict_reason": "Size mismatch with identical timestamp",
+    "expected_skip_reason": null
+  },
+  {
+    "name": "type_mismatch_conflict",
+    "mode": "localToRemote",
+    "delete_extraneous": false,
+    "local": { "relative_path": "g", "size": 100, "mtime": 1000, "is_dir": false, "is_symlink": false },
+    "remote": { "relative_path": "g", "size": 0, "mtime": 1000, "is_dir": true, "is_symlink": false },
+    "expected_action_kind": "Conflict",
+    "expected_conflict_reason": "Entry type mismatch (file vs directory)",
+    "expected_skip_reason": null
+  },
+  {
+    "name": "local_symlink_skipped",
+    "mode": "localToRemote",
+    "delete_extraneous": false,
+    "local": { "relative_path": "sym_link", "size": 0, "mtime": 1000, "is_dir": false, "is_symlink": true },
+    "remote": null,
+    "expected_action_kind": "Skipped",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": "Local symlink not followed"
+  },
+  {
+    "name": "remote_symlink_skipped",
+    "mode": "localToRemote",
+    "delete_extraneous": false,
+    "local": null,
+    "remote": { "relative_path": "rem_sym", "size": 0, "mtime": 1000, "is_dir": false, "is_symlink": true },
+    "expected_action_kind": "Skipped",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": "Remote symlink not followed"
+  },
+  {
+    "name": "unreadable_local_dir_skipped",
+    "mode": "localToRemote",
+    "delete_extraneous": false,
+    "local": { "relative_path": "locked", "size": 0, "mtime": 1000, "is_dir": true, "is_symlink": false, "unreadable": "Access denied" },
+    "remote": null,
+    "expected_action_kind": "Skipped",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": "Local path unreadable: Access denied"
+  },
+  {
+    "name": "unreadable_remote_dir_skipped",
+    "mode": "localToRemote",
+    "delete_extraneous": false,
+    "local": null,
+    "remote": { "relative_path": "remote_locked", "size": 0, "mtime": 1000, "is_dir": true, "is_symlink": false, "unreadable": "Permission denied" },
+    "expected_action_kind": "Skipped",
+    "expected_conflict_reason": null,
+    "expected_skip_reason": "Remote path unreadable: Permission denied"
+  }
+]

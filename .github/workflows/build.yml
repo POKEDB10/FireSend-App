@@ -1,0 +1,123 @@
+name: Build
+
+# Everything people download, made from this source on GitHub's machines. Started by hand, or by a tag like v0.3.16.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: '0'
+  RUST_TOOLCHAIN: '1.99.0'
+  NODE_VERSION: '24'
+
+jobs:
+  windows:
+    name: Windows (setup, portable, command line, Store package)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - working-directory: frontend
+        run: npm ci
+      - name: Build
+        working-directory: frontend
+        run: npm run desktop:build
+      - name: Collect
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content frontend\src-tauri\tauri.conf.json -Raw | ConvertFrom-Json).version
+          $release = 'frontend\src-tauri\target\x86_64-pc-windows-msvc\release'
+          New-Item -ItemType Directory files, portable\data, cli | Out-Null
+          Copy-Item "$release\bundle\nsis\*-setup.exe" "files\FireSend-$version-setup.exe"
+          # The program for the setup carries a mark of the setup; the one left in the release folder must not.
+          if (-not (Select-String -Path "$release\firesend_desktop.exe" -Pattern '__TAURI_BUNDLE_TYPE_VAR_UNK' -Quiet)) { throw 'The portable program carries the mark of the setup.' }
+          Copy-Item "$release\firesend.exe", "$release\firesend_desktop.exe", frontend\src-tauri\resources\updater-config.json, LICENSE portable
+          Copy-Item "$release\firesend.exe", LICENSE cli
+          tar -a -cf "files\FireSend-$version-portable.zip" -C portable .
+          tar -a -cf "files\FireSend-$version-cli.zip" -C cli .
+          tools\store\build-msix.ps1 -Programs $release -Out store
+          Copy-Item store\*.msix files
+          Get-FileHash files\* | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Tee-Object files\SHA256-windows.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: files
+          if-no-files-found: error
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check asyncssh==2.24.1 pywinpty==3.1.2
+      - name: Install and use the Store package
+        shell: powershell
+        run: tools\store\test-msix.ps1 -Package (Get-Item files\*.msix).FullName -Out store-test
+      - name: Microsoft's own check of the Store package
+        if: always()
+        shell: powershell
+        run: |
+          $kit = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
+          & $kit reset | Out-Null
+          & $kit test -appxpackagepath (Get-Item store-test\signed.msix).FullName -reportoutputpath "$PWD\store-test\appcert.xml" | Select-Object -Last 5
+          $report = [xml](Get-Content store-test\appcert.xml -Raw)
+          "result: $($report.REPORT.OVERALL_RESULT)"
+          $report.REPORT.REQUIREMENTS.REQUIREMENT.TEST | ForEach-Object { "$($_.RESULT.'#cdata-section') $($_.NAME) $(if ($_.OPTIONAL -eq 'TRUE') { '(optional)' })" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: store-test
+          path: |
+            store-test
+            !store-test/signed.msix
+
+  linux:
+    name: Linux (command line, deb, rpm, AppImage)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev libgtk-3-dev libdbus-1-dev desktop-file-utils
+      - working-directory: frontend
+        run: npm ci
+      - name: Packages
+        working-directory: frontend
+        run: npm run desktop:build
+      - name: Command line
+        run: sh tools/build-linux-cli.sh
+      - name: Collect
+        run: |
+          version=$(node -p "require('./frontend/src-tauri/tauri.conf.json').version")
+          mkdir files cli; cp frontend/src-tauri/target/release/firesend LICENSE cli/
+          tar -czf "files/FireSend-$version-cli-linux-x64.tar.gz" -C cli .
+          cd frontend/src-tauri/target/release/bundle; cp deb/*.deb rpm/*.rpm appimage/*.AppImage "$GITHUB_WORKSPACE/files/"
+          cd "$GITHUB_WORKSPACE/files"; sha256sum * | tee ../SHA256-linux.txt; mv ../SHA256-linux.txt .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux
+          path: files
+          if-no-files-found: error

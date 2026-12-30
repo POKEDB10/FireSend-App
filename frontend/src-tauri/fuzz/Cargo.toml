@@ -1,0 +1,31 @@
+[package]
+name = "firesend-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+arbitrary = { version = "1.3", features = ["derive"] }
+firesend_desktop = { path = ".." }
+
+[[bin]]
+name = "shell_quote"
+path = "fuzz_targets/shell_quote.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "exec_cat_parser"
+path = "fuzz_targets/exec_cat_parser.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "sftp_attr_parser"
+path = "fuzz_targets/sftp_attr_parser.rs"
+test = false
+doc = false

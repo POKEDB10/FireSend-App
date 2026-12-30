@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <title>FireSend Desktop</title>
+    <meta name="description" content="Desktop-first SSH and SFTP transfer workspace." />
+  </head>
+  <body>
+    <div
+      id="fs-html-boot"
+      style="position:fixed;left:12px;bottom:12px;z-index:2147483647;background:#242424;border:1px solid #595959;color:#f1f1f1;padding:6px 10px;border-radius:8px;font:12px/1.2 'Segoe UI',sans-serif;"
+    >
+      Starting FireSend...
+    </div>
+    <div id="root"></div>
+    <script>
+      window.__fsDiagErrors = [];
+      function fsDiagLog(type, msg, stack) {
+        var entry = '[' + type + '] ' + msg + (stack ? '\n' + stack : '');
+        window.__fsDiagErrors.push(entry);
+        try { localStorage.setItem('fs_diag_errors', JSON.stringify(window.__fsDiagErrors)); } catch(e) {}
+        var marker = document.getElementById('fs-html-boot');
+        if (!marker) return;
+        marker.textContent = 'FireSend could not start: ' + msg;
+        marker.style.background = '#3a2020';
+        marker.style.borderColor = '#7a3a3a';
+        marker.style.color = '#f1f1f1';
+      }
+      window.addEventListener('error', function (event) {
+        fsDiagLog('error', event && event.message ? event.message : 'unknown', event && event.error ? event.error.stack : '');
+      });
+      window.addEventListener('unhandledrejection', function (event) {
+        var reason = event && event.reason;
+        fsDiagLog('rejection', reason ? (reason.message || String(reason)) : 'unknown', reason ? reason.stack : '');
+      });
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+/var/log/app.log; $(rm -rf /) 'quotes' "nested" --help

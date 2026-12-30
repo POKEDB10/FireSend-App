@@ -1,0 +1,65 @@
+/* Design tokens (Stage 1). Generated from tools/ui-snap/tokens/scale.mjs by tokens/apply.mjs; edit the
+   scale there. Every value equals a literal the CSS already used; no theme or density changes these. */
+:root {
+  /* spacing */
+  --fs-space-2: 2px;
+  --fs-space-4: 4px;
+  --fs-space-6: 6px;
+  --fs-space-8: 8px;
+  --fs-space-10: 10px;
+  --fs-space-12: 12px;
+  --fs-space-14: 14px;
+  --fs-space-16: 16px;
+  --fs-space-20: 20px;
+  --fs-space-24: 24px;
+  /* legacy-step (spacing): off-scale values kept exact; candidates to retire, see docs/ui-audit/snap-proposals.md */
+  --fs-space-3: 3px;
+  --fs-space-5: 5px;
+  --fs-space-7: 7px;
+  --fs-space-9: 9px;
+  --fs-space-18: 18px;
+  --fs-space-28: 28px;
+  /* radius */
+  --fs-radius-4: 4px;
+  --fs-radius-6: 6px;
+  --fs-radius-8: 8px;
+  --fs-radius-10: 10px;
+  --fs-radius-12: 12px;
+  --fs-radius-pill: 999px;
+  --fs-radius-round: 50%;
+  /* legacy-step (radius): off-scale values kept exact; candidates to retire, see docs/ui-audit/snap-proposals.md */
+  --fs-radius-7: 7px;
+  /* font-size */
+  --fs-font-size-10: 10px;
+  --fs-font-size-11: 11px;
+  --fs-font-size-12: 12px;
+  --fs-font-size-13: 13px;
+  --fs-font-size-14: 14px;
+  --fs-font-size-16: 16px;
+  /* legacy-step (font-size): off-scale values kept exact; candidates to retire, see docs/ui-audit/snap-proposals.md */
+  --fs-font-size-9: 9px;
+  --fs-font-size-11-5: 11.5px;
+  /* z-index layers, lowest first (docs/ui-audit/z-layers.md) */
+  --fs-z-raised: 1;
+  --fs-z-progress-line: 5;
+  --fs-z-refresh-indicator: 6;
+  --fs-z-splitter: 10;
+  --fs-z-pane-overlay: 50;
+  --fs-z-chrome: 60;
+  --fs-z-editor-overlay: 90;
+  --fs-z-popover: 100;
+  --fs-z-hud: 900;
+  --fs-z-page-modal: 1000;
+  --fs-z-settings-modal: 1200;
+  --fs-z-editor-workspace: 4200;
+  --fs-z-editor-workspace-menu: 4400;
+  --fs-z-page-modal-high: 4500;
+  --fs-z-context-menu: 5000;
+  --fs-z-top-overlay: 9999;
+  --fs-z-sync-review-top: 10000;
+  --fs-z-dialog: 20000;
+  --fs-z-toast: 22000;
+  --fs-z-modal: 50000;
+  --fs-z-popup-max: 99999;
+  --fs-z-narrow-overlay: 100000;
+}

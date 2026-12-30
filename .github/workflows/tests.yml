@@ -1,0 +1,126 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+# Every action is pinned to one commit. No debug information, no incremental builds: the same code, faster.
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_PROFILE_TEST_DEBUG: '0'
+  RUST_TOOLCHAIN: '1.99.0'
+  NODE_VERSION: '24'
+
+jobs:
+  frontend:
+    name: frontend (lint, test, build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: npm ci
+      - working-directory: frontend
+        run: npm run lint
+      - working-directory: frontend
+        run: npm test -- --no-file-parallelism
+      - working-directory: frontend
+        run: npm run build
+
+  rust:
+    name: rust (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows
+            timeout: 100
+          - os: ubuntu-24.04
+            label: linux
+            timeout: 60
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.timeout }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, toolchain pinned below
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: clippy
+      - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: cargo-nextest@0.9.151
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: frontend/src-tauri
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: SFTP test fixture dependency
+        run: python -m pip install --disable-pip-version-check asyncssh==2.24.1
+      - name: Linux system packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev libgtk-3-dev openssh-client gnome-keyring dbus
+      - name: Frontend dist (tauri-build needs ../dist)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: clippy
+        working-directory: frontend/src-tauri
+        run: cargo clippy -- -D warnings
+      - name: nextest (ci profile)
+        if: runner.os == 'Windows'
+        working-directory: frontend/src-tauri
+        run: cargo nextest run --profile ci --no-fail-fast
+      # The tests use a real password store and a real ssh-agent. The password is a throwaway.
+      - name: nextest (ci profile, Linux session)
+        if: runner.os == 'Linux'
+        working-directory: frontend/src-tauri
+        run: >-
+          dbus-run-session -- bash -c 'eval "$(ssh-agent -s)" >/dev/null;
+          echo -n test | gnome-keyring-daemon --unlock --components=secrets >/dev/null;
+          pgrep -a gnome-keyring;
+          cargo nextest run --profile ci --no-fail-fast; r=$?; echo "password store after the tests:"; pgrep -a gnome-keyring; exit $r'
+
+  deny:
+    name: cargo-deny (advisories, licenses, sources)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: cargo-deny@0.22.3
+      - working-directory: frontend/src-tauri
+        run: cargo deny check advisories licenses sources

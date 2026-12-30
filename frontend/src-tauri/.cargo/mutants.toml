@@ -1,0 +1,33 @@
+# Configuration for cargo-mutants
+# Scopes mutation testing strictly to security, integrity, and cryptographic boundaries.
+
+examine = [
+    "src/ssh.rs",
+    "src/app_db.rs",
+    "src/transfer.rs",
+    "src/recheck.rs",
+]
+
+exclude = [
+    "src/main.rs",
+    "src/commands.rs",
+    "src/viewer.rs",
+    "src/wizard.rs",
+    "src/terminal.rs",
+    "src/stats.rs",
+    "src/desktop_shell.rs",
+    "src/bin/*",
+]
+
+examine_re = [
+    "shell_quote_posix",
+    "verify_host_key_for_session",
+    "build_pooled_session_entry",
+    "migrate_legacy_plaintext_secrets",
+    "recheck_directory_integrity",
+    "run_exec_stream_download_transfer",
+    "finalize_download_file",
+]
+
+timeout = 30
+test_args = ["--", "--test-threads=1"]

@@ -1,0 +1,73 @@
+[
+  {
+    "category": "Minecraft Servers",
+    "items": [
+      {
+        "id": "mc_paper_1_20_4",
+        "name": "PaperMC (1.20.4)",
+        "icon": "server",
+        "desc": "Download the high-performance Paper server software.",
+        "cmd": "curl -o server.jar https://api.papermc.io/v2/projects/paper/versions/1.20.4/builds/496/downloads/paper-1.20.4-496.jar && echo 'eula=true' > eula.txt && echo 'Done! Downloaded server.jar and accepted EULA.'"
+      },
+      {
+        "id": "mc_purpur_1_20_4",
+        "name": "Purpur (1.20.4)",
+        "icon": "server",
+        "desc": "Download Purpur (drop-in Paper alternative).",
+        "cmd": "curl -o server.jar https://api.purpurmc.org/v2/purpur/1.20.4/latest/download && echo 'eula=true' > eula.txt && echo 'Done! Downloaded server.jar and accepted EULA.'"
+      },
+      {
+        "id": "mc_start_sh",
+        "name": "Create start.sh",
+        "icon": "code",
+        "desc": "Generates a start.sh script for 4GB RAM.",
+        "cmd": "echo 'java -Xms4G -Xmx4G -jar server.jar nogui' > start.sh && chmod +x start.sh && echo 'start.sh created and made executable.'"
+      }
+    ]
+  },
+  {
+    "category": "Web & Node.js",
+    "items": [
+      {
+        "id": "install_node_20",
+        "name": "Install Node.js (v20)",
+        "icon": "code",
+        "desc": "Installs Node.js using NVM.",
+        "cmd": "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash && export NVM_DIR=\"$HOME/.nvm\" && \\. \"$NVM_DIR/nvm.sh\" && nvm install 20 && node -v"
+      },
+      {
+        "id": "install_pm2",
+        "name": "Install PM2",
+        "icon": "settings",
+        "desc": "Process Manager for Node.js workloads.",
+        "cmd": "export NVM_DIR=\"$HOME/.nvm\" && \\. \"$NVM_DIR/nvm.sh\" && npm install -g pm2 && pm2 update"
+      }
+    ]
+  },
+  {
+    "category": "Linux Utilities",
+    "items": [
+      {
+        "id": "install_java_21",
+        "name": "Install Java 21 (Debian/Ubuntu)",
+        "icon": "code",
+        "desc": "Installs OpenJDK 21 headless.",
+        "cmd": "sudo apt-get update && sudo apt-get install -y openjdk-21-jre-headless"
+      },
+      {
+        "id": "install_docker",
+        "name": "Install Docker Engine",
+        "icon": "server",
+        "desc": "Installs Docker Engine on Debian/Ubuntu.",
+        "cmd": "curl -fsSL https://get.docker.com -o get-docker.sh && sudo sh get-docker.sh && rm get-docker.sh"
+      },
+      {
+        "id": "sys_update",
+        "name": "Update System (apt upgrade)",
+        "icon": "refresh",
+        "desc": "Runs apt update && apt upgrade.",
+        "cmd": "sudo apt-get update && sudo apt-get upgrade -y"
+      }
+    ]
+  }
+]

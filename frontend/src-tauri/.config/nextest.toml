@@ -1,0 +1,36 @@
+# Nextest configuration for FireSend Desktop
+# Configures test execution profiles, timeouts, retry counts, and concurrency.
+
+[profile.default]
+test-threads = "num-cpus"
+retries = 0
+slow-timeout = { period = "10s", terminate-after = 2 }
+
+# Profile used in GitHub Actions CI
+[profile.ci]
+test-threads = 4 # every test has its own process, temp folder and database; what is shared is listed below
+retries = 1
+slow-timeout = { period = "30s", terminate-after = 2 }
+
+[[profile.ci.overrides]]
+filter = 'test(live) | test(toxiproxy) | test(chaos)'
+slow-timeout = { period = "60s", terminate-after = 2 }
+retries = 2
+
+# Shared between processes on Windows: one test of each group at a time.
+[test-groups]
+recycle-bin = { max-threads = 1 }
+keyring = { max-threads = 1 }
+
+[[profile.ci.overrides]]
+filter = 'test(recycle_bin) | test(linux_trash_tests) | binary(mcp_e2e_full) | binary(mcp_stdio_binary)'
+test-group = 'recycle-bin'
+
+[[profile.ci.overrides]]
+filter = 'binary(keychain_roundtrip_test) | binary(profile_partial_update) | test(keyring) | test(test_save_and_verify_profile_secret_roundtrip) | test(a_long_private_key_is_stored)'
+test-group = 'keyring'
+
+# Upper time limits under half a second measure the code, not a busy machine: these run with nothing beside them.
+[[profile.ci.overrides]]
+filter = 'test(limiter::) | test(first_update_after_a_quiet_spell) | test(parent_to_children_map_bench_50k) | test(test_tcp_slicer_fragmentation_resilience)'
+threads-required = 'num-test-threads'

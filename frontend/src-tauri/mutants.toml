@@ -1,0 +1,41 @@
+# Configuration for cargo-mutants
+# Scopes mutation testing strictly to security, integrity, and cryptographic boundaries.
+
+# Only mutate security/integrity-critical source modules
+examine = [
+    "src/ssh.rs",
+    "src/app_db.rs",
+    "src/transfer.rs",
+    "src/recheck.rs",
+]
+
+# Exclude broad UI, Tauri IPC commands boilerplate, and view/wizard logic
+exclude = [
+    "src/main.rs",
+    "src/commands.rs",
+    "src/viewer.rs",
+    "src/wizard.rs",
+    "src/terminal.rs",
+    "src/stats.rs",
+    "src/desktop_shell.rs",
+    "src/bin/*",
+]
+
+# High-signal function regex filters:
+# - L-2 quoting/escaping
+# - E-1 host key verification & reconnect path
+# - F-2 credential storage & migration
+# - A-1 byte count & SHA-256 integrity verification
+examine_re = [
+    "shell_quote_posix",
+    "verify_host_key_for_session",
+    "build_pooled_session_entry",
+    "migrate_legacy_plaintext_secrets",
+    "recheck_directory_integrity",
+    "run_exec_stream_download_transfer",
+    "finalize_download_file",
+]
+
+# Mutation test timeout and options
+timeout = 30
+test_args = ["--", "--test-threads=1"]

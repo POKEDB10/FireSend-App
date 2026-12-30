@@ -1,0 +1,58 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FireSend Desktop",
+  "version": "0.3.16",
+  "identifier": "com.firesend.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev:desktop-shell",
+    "beforeBuildCommand": "npm run build:desktop-shell",
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      },
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: tauri: http://asset.localhost https://asset.localhost data: blob:; media-src 'self' asset: tauri: http://asset.localhost https://asset.localhost data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost ipc://localhost tauri: asset: http://asset.localhost https://asset.localhost; object-src 'none'; frame-src 'none';"
+    },
+    "windows": [
+      {
+        "label": "main",
+        "title": "FireSend Desktop",
+        "width": 1480,
+        "height": 920,
+        "minWidth": 820,
+        "minHeight": 540,
+        "resizable": true,
+        "dragDropEnabled": false
+      }
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDRDMDAxMDc3Mjk0M0MzRjQKUldUMHcwTXBkeEFBVFBMUnM2Y2xiYm9YYXpydjdDZjdLZVI4cFN1QjczdWsxYkNWOFEwUE1tQ1MK"
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": ["firesend", "sftp", "ssh"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "resources": {
+      "resources/updater-config.json": "updater-config.json"
+    },
+    "createUpdaterArtifacts": true,
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "template": "installer-assets/installer.nsi",
+        "installerIcon": "installer-assets/installer.ico",
+        "installerHooks": "installer-assets/installer-hooks.nsh"
+      }
+    }
+  }
+}
